@@ -88,7 +88,6 @@ int **transpose_b(int **B, int rows, int cols)
     if (T == NULL)
         return NULL;
 
-    /* Перенесення елементів зі зміною індексів. */
     for (int i = 0; i < rows; i++)
         for (int j = 0; j < cols; j++)
             T[j][i] = B[i][j];
@@ -96,10 +95,7 @@ int **transpose_b(int **B, int rows, int cols)
     return T;
 }
 
-/*
- * Обчислення матричного добутку A та B.
- * Результат зберігається у новій матриці C.
- */
+/* Обчислення матричного добутку A та B. */
 int **mult_a_b(int **A, int **B, int n, int m)
 {
     int **C = create_matrix(n, m);
@@ -107,13 +103,12 @@ int **mult_a_b(int **A, int **B, int n, int m)
     if (C == NULL)
         return NULL;
 
-    /* Обчислення елементів результуючої матриці. */
     for (int i = 0; i < n; i++)
         for (int j = 0; j < m; j++)
         {
             C[i][j] = 0;
 
-            /* Сума добутків відповідних елементів. */
+            /* Накопичення суми добутків елементів. */
             for (int k = 0; k < n; k++)
                 C[i][j] += A[i][k] * B[k][j];
         }
@@ -121,9 +116,71 @@ int **mult_a_b(int **A, int **B, int n, int m)
     return C;
 }
 
+/* Сортування всіх елементів матриці за зростанням. */
+void sort_matrix(int **A, int n)
+{
+    int size = n * n;
+
+    /* Послідовне порівняння сусідніх елементів. */
+    for (int i = 0; i < size - 1; i++)
+        for (int j = 0; j < size - i - 1; j++)
+        {
+            int *x = &A[j / n][j % n];
+            int *y = &A[(j + 1) / n][(j + 1) % n];
+
+            if (*x > *y)
+            {
+                int temp = *x;
+                *x = *y;
+                *y = temp;
+            }
+        }
+}
+
+/* Сортування елементів окремого рядка матриці. */
+void sort_row(int **A, int n, int row)
+{
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - i - 1; j++)
+            if (A[row][j] > A[row][j + 1])
+            {
+                int temp = A[row][j];
+                A[row][j] = A[row][j + 1];
+                A[row][j + 1] = temp;
+            }
+}
+
+/* Обчислення та виведення сум рядків матриці A. */
+void sum_rows(int **A, int n)
+{
+    for (int i = 0; i < n; i++)
+    {
+        int sum = 0;
+
+        for (int j = 0; j < n; j++)
+            sum += A[i][j];
+
+        printf("Row %d: %d\n", i + 1, sum);
+    }
+}
+
+/* Обчислення та виведення сум стовпців матриці B. */
+void sum_columns(int **B, int n, int m)
+{
+    for (int j = 0; j < m; j++)
+    {
+        int sum = 0;
+
+        for (int i = 0; i < n; i++)
+            sum += B[i][j];
+
+        printf("Column %d: %d\n", j + 1, sum);
+    }
+}
+
 int main(void)
 {
-    int n = 14, m;
+    int n = 14, m, row;
     int max_a, min_a;
 
     /* Введення та перевірка розміру матриці B. */
@@ -141,7 +198,6 @@ int main(void)
 
     if (A == NULL || B == NULL)
     {
-        printf("Memory allocation error!\n");
         free_matrix(A, n);
         free_matrix(B, n);
         return 1;
@@ -151,7 +207,6 @@ int main(void)
     fill_matrix(A, n, n);
     fill_matrix(B, n, m);
 
-    /* Виведення матриць перед обробкою. */
     printf("\nMatrix A:\n");
     print_matrix(A, n, n);
 
@@ -168,10 +223,8 @@ int main(void)
     int **T = transpose_b(B, n, m);
     int **C = mult_a_b(A, B, n, m);
 
-    /* Перевірка створення результуючих матриць. */
     if (T == NULL || C == NULL)
     {
-        printf("Memory allocation error!\n");
         free_matrix(A, n);
         free_matrix(B, n);
         free_matrix(T, m);
@@ -179,13 +232,37 @@ int main(void)
         return 1;
     }
 
-    /* Виведення результатів транспонування. */
     printf("\nTransposed matrix B:\n");
     print_matrix(T, m, n);
 
-    /* Виведення результатів матричного множення. */
     printf("\nMatrix C = A * B:\n");
     print_matrix(C, n, m);
+
+    /* Обчислення сум початкових матриць. */
+    printf("\nRow sums of A:\n");
+    sum_rows(A, n);
+
+    printf("\nColumn sums of B:\n");
+    sum_columns(B, n, m);
+
+    /* Вибір рядка для окремого сортування. */
+    printf("\nEnter row number (1-14): ");
+
+    if (scanf("%d", &row) == 1 && row >= 1 && row <= n)
+    {
+        sort_row(A, n, row - 1);
+
+        printf("\nMatrix A with sorted row:\n");
+        print_matrix(A, n, n);
+    }
+    else
+        printf("Invalid row number!\n");
+
+    /* Сортування всіх елементів матриці A. */
+    sort_matrix(A, n);
+
+    printf("\nSorted matrix A:\n");
+    print_matrix(A, n, n);
 
     /* Звільнення пам'яті всіх створених матриць. */
     free_matrix(A, n);
