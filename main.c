@@ -29,7 +29,7 @@ int **create_matrix(int rows, int cols)
     if (M == NULL)
         return NULL;
 
-    /* Виділення пам'яті для кожного рядка матриці. */
+    /* Виділення пам'яті для кожного рядка. */
     for (int i = 0; i < rows; i++)
     {
         M[i] = malloc(cols * sizeof(*M[i]));
@@ -44,7 +44,7 @@ int **create_matrix(int rows, int cols)
     return M;
 }
 
-/* Заповнення матриці за індексами її елементів. */
+/* Заповнення матриці за індексами елементів. */
 void fill_matrix(int **M, int rows, int cols)
 {
     for (int i = 0; i < rows; i++)
@@ -52,7 +52,7 @@ void fill_matrix(int **M, int rows, int cols)
             M[i][j] = i + j;
 }
 
-/* Виведення елементів матриці у табличному вигляді. */
+/* Виведення матриці у табличному вигляді. */
 void print_matrix(int **M, int rows, int cols)
 {
     for (int i = 0; i < rows; i++)
@@ -64,25 +64,47 @@ void print_matrix(int **M, int rows, int cols)
     }
 }
 
+/*
+ * Пошук максимального та мінімального елементів
+ * нижче головної діагоналі квадратної матриці.
+ * Результати повертаються через вказівники.
+ */
+void max_min(int **A, int n, int *max_a, int *min_a)
+{
+    /* Ініціалізація першим елементом під діагоналлю. */
+    *max_a = *min_a = A[1][0];
+
+    /* Перебір елементів, для яких i > j. */
+    for (int i = 1; i < n; i++)
+        for (int j = 0; j < i; j++)
+        {
+            if (A[i][j] > *max_a)
+                *max_a = A[i][j];
+
+            if (A[i][j] < *min_a)
+                *min_a = A[i][j];
+        }
+}
+
 int main(void)
 {
-    /* Встановлення розмірів відповідно до варіанта. */
     int n = 14, m;
+    int max_a, min_a;
 
+    /* Введення розміру прямокутної матриці B. */
     printf("Enter number of columns for B: ");
 
-    /* Перевірка кількості стовпців матриці B. */
     if (scanf("%d", &m) != 1 || m < 1 || m > 100)
     {
         printf("Invalid matrix size!\n");
         return 1;
     }
 
-    /* Створення квадратної та прямокутної матриць. */
+    /* Створення двовимірних динамічних масивів. */
     int **A = create_matrix(n, n);
     int **B = create_matrix(n, m);
 
-    /* Контроль успішності виділення пам'яті. */
+    /* Перевірка успішності виділення пам'яті. */
     if (A == NULL || B == NULL)
     {
         printf("Memory allocation error!\n");
@@ -95,12 +117,20 @@ int main(void)
     fill_matrix(A, n, n);
     fill_matrix(B, n, m);
 
-    /* Виведення сформованих матриць. */
+    /* Виведення матриць перед обробкою. */
     printf("\nMatrix A:\n");
     print_matrix(A, n, n);
 
     printf("\nMatrix B:\n");
     print_matrix(B, n, m);
+
+    /* Визначення екстремальних елементів матриці A. */
+    max_min(A, n, &max_a, &min_a);
+
+    /* Виведення результатів пошуку. */
+    printf("\nBelow the main diagonal:\n");
+    printf("Minimum = %d\n", min_a);
+    printf("Maximum = %d\n", max_a);
 
     /* Звільнення використаної оперативної пам'яті. */
     free_matrix(A, n);
