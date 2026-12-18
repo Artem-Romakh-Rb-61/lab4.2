@@ -29,7 +29,7 @@ int **create_matrix(int rows, int cols)
     if (M == NULL)
         return NULL;
 
-    /* Виділення пам'яті для кожного рядка матриці. */
+    /* Виділення пам'яті для кожного рядка. */
     for (int i = 0; i < rows; i++)
     {
         M[i] = malloc(cols * sizeof(*M[i]));
@@ -44,7 +44,7 @@ int **create_matrix(int rows, int cols)
     return M;
 }
 
-/* Заповнення матриці за індексами її елементів. */
+/* Заповнення матриці за індексами елементів. */
 void fill_matrix(int **M, int rows, int cols)
 {
     for (int i = 0; i < rows; i++)
@@ -58,7 +58,7 @@ void print_matrix(int **M, int rows, int cols)
     for (int i = 0; i < rows; i++)
     {
         for (int j = 0; j < cols; j++)
-            printf("%5d", M[i][j]);
+            printf("%7d", M[i][j]);
 
         printf("\n");
     }
@@ -80,14 +80,9 @@ void max_min(int **A, int n, int *max_a, int *min_a)
         }
 }
 
-/*
- * Транспонування матриці B шляхом заміни
- * рядків стовпцями.
- * Функція повертає вказівник на нову матрицю.
- */
+/* Створення транспонованої матриці B. */
 int **transpose_b(int **B, int rows, int cols)
 {
-    /* Створення матриці зі зміненими розмірами. */
     int **T = create_matrix(cols, rows);
 
     if (T == NULL)
@@ -101,12 +96,37 @@ int **transpose_b(int **B, int rows, int cols)
     return T;
 }
 
+/*
+ * Обчислення матричного добутку A та B.
+ * Результат зберігається у новій матриці C.
+ */
+int **mult_a_b(int **A, int **B, int n, int m)
+{
+    int **C = create_matrix(n, m);
+
+    if (C == NULL)
+        return NULL;
+
+    /* Обчислення елементів результуючої матриці. */
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++)
+        {
+            C[i][j] = 0;
+
+            /* Сума добутків відповідних елементів. */
+            for (int k = 0; k < n; k++)
+                C[i][j] += A[i][k] * B[k][j];
+        }
+
+    return C;
+}
+
 int main(void)
 {
     int n = 14, m;
     int max_a, min_a;
 
-    /* Введення кількості стовпців матриці B. */
+    /* Введення та перевірка розміру матриці B. */
     printf("Enter number of columns for B: ");
 
     if (scanf("%d", &m) != 1 || m < 1 || m > 100)
@@ -115,11 +135,10 @@ int main(void)
         return 1;
     }
 
-    /* Створення двовимірних динамічних масивів. */
+    /* Створення початкових динамічних матриць. */
     int **A = create_matrix(n, n);
     int **B = create_matrix(n, m);
 
-    /* Контроль успішності виділення пам'яті. */
     if (A == NULL || B == NULL)
     {
         printf("Memory allocation error!\n");
@@ -142,29 +161,37 @@ int main(void)
     /* Пошук мінімального та максимального елементів. */
     max_min(A, n, &max_a, &min_a);
 
-    printf("\nBelow the main diagonal:\n");
-    printf("Minimum = %d\n", min_a);
+    printf("\nMinimum = %d\n", min_a);
     printf("Maximum = %d\n", max_a);
 
-    /* Формування транспонованої матриці. */
+    /* Транспонування та множення матриць. */
     int **T = transpose_b(B, n, m);
+    int **C = mult_a_b(A, B, n, m);
 
-    if (T == NULL)
+    /* Перевірка створення результуючих матриць. */
+    if (T == NULL || C == NULL)
     {
         printf("Memory allocation error!\n");
         free_matrix(A, n);
         free_matrix(B, n);
+        free_matrix(T, m);
+        free_matrix(C, n);
         return 1;
     }
 
-    /* Виведення результату транспонування. */
+    /* Виведення результатів транспонування. */
     printf("\nTransposed matrix B:\n");
     print_matrix(T, m, n);
+
+    /* Виведення результатів матричного множення. */
+    printf("\nMatrix C = A * B:\n");
+    print_matrix(C, n, m);
 
     /* Звільнення пам'яті всіх створених матриць. */
     free_matrix(A, n);
     free_matrix(B, n);
     free_matrix(T, m);
+    free_matrix(C, n);
 
     return 0;
 }
